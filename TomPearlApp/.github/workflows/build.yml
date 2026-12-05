@@ -3,24 +3,22 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: .
     steps:
       - uses: actions/checkout@v4
-      - name: Show files
-        run: pwd && ls -la
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
       - name: Build debug APK
-        run: gradle -p "$GITHUB_WORKSPACE" assembleDebug --no-daemon
+        run: |
+          D=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
+          echo "Project dir: $D"
+          cd "$D"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: TomPearl-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
